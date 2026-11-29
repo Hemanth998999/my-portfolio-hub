@@ -1,0 +1,1 @@
+- Keep major portfolio sections in focused components and isolate the hero canvas, so animation, accessibility, and responsive behavior remain independently maintainable.
