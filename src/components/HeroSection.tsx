@@ -1,188 +1,218 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Download, Github, Linkedin, Mail, FolderGit2 } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { ArrowDown, Download, Github, Linkedin, Mail, MoveUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { scrollToSection } from "@/lib/scroll-to-section";
 import ProfileAvatar from "./ProfileAvatar";
+import MemoryGridCanvas from "./MemoryGridCanvas";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const ROLES = [
-  "GenAI & AI Inference Developer",
-  "Performance Benchmarking Engineer",
-  "Deep Learning Practitioner",
-  "Full-Stack Builder",
-];
-
+const ROLES = ["GenAI & AI inference", "Performance benchmarking", "Deep learning", "Full-stack"];
 const STATS = [
-  { value: "8.76", label: "B.Tech CGPA" },
-  { value: "6+", label: "AI & Web Projects" },
-  { value: "5", label: "Internships" },
-  { value: "15+", label: "Certifications & Badges" },
+  { target: 8.76, decimals: 2, suffix: "", label: "B.Tech CGPA" },
+  { target: 6, decimals: 0, suffix: "+", label: "AI & web projects" },
+  { target: 5, decimals: 0, suffix: "", label: "Internships" },
+  { target: 15, decimals: 0, suffix: "+", label: "Certifications & badges" },
 ];
 
-const useTypewriter = (words: string[], typeSpeed = 70, pauseTime = 1400) => {
-  const [text, setText] = useState("");
-  const [wIdx, setWIdx] = useState(0);
+const AnimatedStat = ({ target, decimals, suffix, label }: (typeof STATS)[number]) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const reduceMotion = useReducedMotion();
+  const [value, setValue] = useState(reduceMotion ? `${target.toFixed(decimals)}${suffix}` : `0${decimals ? `.${"0".repeat(decimals)}` : ""}${suffix}`);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduceMotion) {
+      setValue(`${target.toFixed(decimals)}${suffix}`);
+      return;
+    }
+    const controls = animate(0, target, {
+      duration: 1.15,
+      ease: "easeOut",
+      onUpdate: (current) => setValue(`${current.toFixed(decimals)}${suffix}`),
+    });
+    return () => controls.stop();
+  }, [decimals, inView, reduceMotion, suffix, target]);
+
+  return (
+    <div ref={ref} className="stat-line">
+      <p className="font-display text-2xl font-semibold text-foreground md:text-3xl">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{label}</p>
+    </div>
+  );
+};
+
+const renderName = (word: string, startDelay: number, reduceMotion: boolean) =>
+  Array.from(word).map((letter, index) => (
+    <motion.span
+      key={`${word}-${index}`}
+      aria-hidden="true"
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.42, delay: reduceMotion ? 0 : startDelay + index * 0.035 }}
+      className="inline-block"
+    >
+      {letter === " " ? "\u00a0" : letter}
+    </motion.span>
+  ));
+
+const HeroSection = () => {
+  const reduceMotion = useReducedMotion();
+  const isMobile = useIsMobile();
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [roleText, setRoleText] = useState(ROLES[0]);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const word = words[wIdx];
-    const delta = deleting ? typeSpeed / 2 : typeSpeed;
-    const t = setTimeout(() => {
-      if (!deleting && text === word) {
-        setTimeout(() => setDeleting(true), pauseTime);
-        return;
-      }
-      if (deleting && text === "") {
+    if (reduceMotion) {
+      setRoleText(ROLES[0]);
+      return;
+    }
+    const role = ROLES[roleIndex];
+    const finishedTyping = !deleting && roleText === role;
+    const delay = finishedTyping ? 1450 : deleting ? 38 : 72;
+    const timer = window.setTimeout(() => {
+      if (finishedTyping) {
+        setDeleting(true);
+      } else if (deleting && roleText.length === 0) {
         setDeleting(false);
-        setWIdx((i) => (i + 1) % words.length);
-        return;
+        setRoleIndex((current) => (current + 1) % ROLES.length);
+      } else {
+        setRoleText(deleting ? role.slice(0, roleText.length - 1) : role.slice(0, roleText.length + 1));
       }
-      setText(deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1));
-    }, delta);
-    return () => clearTimeout(t);
-  }, [text, deleting, wIdx, words, typeSpeed, pauseTime]);
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [deleting, reduceMotion, roleIndex, roleText]);
 
-  return text;
-};
+  const moveMagnetically = (event: PointerEvent<HTMLAnchorElement>) => {
+    if (reduceMotion || !window.matchMedia("(pointer: fine)").matches) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--mag-x", `${(event.clientX - bounds.left - bounds.width / 2) * 0.08}px`);
+    event.currentTarget.style.setProperty("--mag-y", `${(event.clientY - bounds.top - bounds.height / 2) * 0.08}px`);
+  };
 
-const HeroSection = () => {
-  const typed = useTypewriter(ROLES);
-  const isMobile = useIsMobile();
+  const resetMagnet = (event: PointerEvent<HTMLAnchorElement>) => {
+    event.currentTarget.style.setProperty("--mag-x", "0px");
+    event.currentTarget.style.setProperty("--mag-y", "0px");
+  };
+
+  const jumpToWork = (event: PointerEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    scrollToSection("work");
+  };
+
+  const jumpToJourney = (event: PointerEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    scrollToSection("journey");
+  };
 
   return (
-    <section className="relative md:min-h-screen flex flex-col items-center justify-center overflow-hidden px-5 md:px-6 pt-[100px] pb-[60px] md:pt-28 md:pb-16 scroll-mt-[70px]">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(hsl(var(--primary)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-            maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-            WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-          }}
-        />
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-primary/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative z-10 max-w-6xl w-full mx-auto flex flex-col md:flex-row items-center gap-10 md:gap-16">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7 }}
-          className="shrink-0 relative"
-        >
-          <div className="absolute -inset-3 rounded-full border border-primary/30" />
-          <div className="absolute -inset-6 rounded-full border border-primary/10" />
-          <ProfileAvatar size={isMobile ? 140 : 220} />
-        </motion.div>
-
-        <div className="flex-1 text-center md:text-left">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 mb-5 text-xs md:text-sm text-primary font-mono"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-            </span>
-            Software Developer @ Micron · Hyderabad
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold mb-5 leading-[1.05] tracking-tight"
-          >
-            <span className="block text-foreground">Hemanth</span>
-            <span className="block text-gradient-gold">Yembuluri</span>
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="font-display text-lg md:text-xl text-accent mb-4 font-medium h-7"
-          >
-            <span>{typed}</span>
-            <span className="inline-block w-0.5 h-5 bg-primary ml-1 animate-pulse align-middle" />
-          </motion.div>
-
+    <section id="hero" className="hero-section scroll-mt-24">
+      <MemoryGridCanvas />
+      <div className="hero-grid-wash" aria-hidden="true" />
+      <div className="hero-layout">
+        <div className="hero-copy">
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="text-muted-foreground max-w-2xl mb-8 leading-relaxed"
+            transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            className="status-pill"
           >
-            I build and benchmark GenAI workloads, analysing how LLM inference performs on real hardware. B.Tech in AI & ML (2026) with hands-on projects in deep learning, NLP and computer vision.
+            <span className="status-dot" aria-hidden="true" />
+            Software Developer @ Micron · Hyderabad
           </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+          <h1 className="hero-name" aria-label="Hemanth Yembuluri">
+            <span className="block text-foreground">{renderName("Hemanth", 0.08, Boolean(reduceMotion))}</span>
+            <span className="block text-gradient-spectrum">{renderName("Yembuluri", 0.42, Boolean(reduceMotion))}</span>
+          </h1>
+
+          <p className="hero-role" aria-label="GenAI and AI inference, performance benchmarking, deep learning, full-stack">
+            <span className="eyebrow mr-3">Focus</span>
+            <span aria-hidden="true" className="min-w-0">{roleText}<span className="role-caret" /></span>
+          </p>
+
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className="flex flex-row flex-wrap items-center md:items-start justify-center md:justify-start gap-3 md:gap-4"
+            transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : 0.5 }}
+            className="hero-description"
           >
-            <a href="/My_Resume.pdf" download="Venkata_Satya_Narasimha_Resume.pdf">
-              <Button variant="premium" className="rounded-full px-4 md:px-6 text-sm md:text-base gap-2">
-                <Download size={16} />
-                Download Resume
+            I build and benchmark GenAI workloads, analysing how LLM inference performs on real hardware. B.Tech in AI &amp; ML (2026), with hands-on projects in deep learning, NLP and computer vision.
+          </motion.p>
+
+          <div className="hero-actions">
+            <Button asChild variant="premium" size="lg" className="magnetic-button">
+              <a
+                href="/My_Resume.pdf"
+                download="Venkata_Satya_Narasimha_Resume.pdf"
+                onPointerMove={moveMagnetically}
+                onPointerLeave={resetMagnet}
+              >
+                <Download aria-hidden="true" /> Download resume
+              </a>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="border-border bg-transparent">
+              <a href="#work" onClick={jumpToWork}>
+                View work <MoveUpRight aria-hidden="true" />
+              </a>
+            </Button>
+            <div className="hero-socials" aria-label="Social links">
+              <Button asChild variant="ghost" size="icon" className="social-button">
+                <a href="https://github.com/Hemanth998999" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                  <Github aria-hidden="true" />
+                </a>
               </Button>
-            </a>
-            <a href="#projects">
-              <Button variant="outline" className="rounded-full px-4 md:px-6 text-sm md:text-base gap-2 border-primary/40 text-primary bg-transparent hover:bg-primary/10 hover:text-primary">
-                <FolderGit2 size={16} />
-                View Projects
+              <Button asChild variant="ghost" size="icon" className="social-button">
+                <a href="https://www.linkedin.com/in/yembuluri-h-n-venkata-satya-narasimha-0719192a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <Linkedin aria-hidden="true" />
+                </a>
               </Button>
-            </a>
-            <div className="flex items-center gap-3">
-              <a href="https://github.com/Hemanth998999" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                <Button variant="outline" size="icon" className="rounded-full bg-transparent border-border hover:bg-primary/10 hover:border-primary hover:text-primary">
-                  <Github size={20} />
-                </Button>
-              </a>
-              <a href="https://www.linkedin.com/in/yembuluri-h-n-venkata-satya-narasimha-0719192a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                <Button variant="outline" size="icon" className="rounded-full bg-transparent border-border hover:bg-primary/10 hover:border-primary hover:text-primary">
-                  <Linkedin size={20} />
-                </Button>
-              </a>
-              <a href="mailto:hemanthyembuluri777@gmail.com" aria-label="Email">
-                <Button variant="outline" size="icon" className="rounded-full bg-transparent border-border hover:bg-primary/10 hover:border-primary hover:text-primary">
-                  <Mail size={20} />
-                </Button>
-              </a>
+              <Button asChild variant="ghost" size="icon" className="social-button">
+                <a href="mailto:hemanthyembuluri777@gmail.com" aria-label="Email">
+                  <Mail aria-hidden="true" />
+                </a>
+              </Button>
             </div>
-          </motion.div>
+          </div>
         </div>
+
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.18 }}
+          className="hero-portrait-column"
+        >
+          <div className="portrait-caption">
+            <span className="eyebrow">AI workloads</span>
+            <span className="font-mono text-xs text-muted-foreground">01 / 04</span>
+          </div>
+          <ProfileAvatar size={isMobile ? 230 : 350} className="hero-profile" />
+          <div className="portrait-footnote">
+            <span className="portrait-rule" aria-hidden="true" />
+            <span className="font-mono text-xs text-muted-foreground">Performance · Memory · Models</span>
+          </div>
+        </motion.div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.8 }}
-        className="relative z-10 max-w-6xl w-full mx-auto mt-14 md:mt-20 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
-      >
-        {STATS.map((s) => (
-          <div key={s.label} className="glass-card rounded-xl p-4 md:p-5 text-center md:text-left hover:border-primary/40 transition-colors">
-            <p className="font-display text-2xl md:text-3xl font-bold text-gradient-gold">{s.value}</p>
-            <p className="text-xs md:text-sm text-muted-foreground mt-1">{s.label}</p>
-          </div>
-        ))}
-      </motion.div>
-
-      <motion.a
-        href="#about"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.6 }}
-        className="hidden md:block absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce text-muted-foreground hover:text-primary transition-colors"
-        aria-label="Scroll to about"
-      >
-        <ArrowDown size={22} />
-      </motion.a>
+      <div className="hero-bottom-row">
+        <div className="hero-stats">
+          {STATS.map((stat) => <AnimatedStat key={stat.label} {...stat} />)}
+        </div>
+        <motion.a
+          href="#journey"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : 0.8 }}
+          onClick={jumpToJourney}
+          className="scroll-cue"
+          aria-label="Scroll to Journey"
+        >
+          <span className="eyebrow">Scroll to explore</span>
+          <ArrowDown aria-hidden="true" size={17} />
+        </motion.a>
+      </div>
     </section>
   );
 };

@@ -5,22 +5,29 @@ interface Props {
   className?: string;
 }
 
-const ProfileAvatar = ({ size = 160, className = "" }: Props) => {
+const ProfileAvatar = ({ size = 260, className = "" }: Props) => {
   const [errored, setErrored] = useState(false);
   return (
     <div
-      className={`relative rounded-full overflow-hidden border-2 border-primary/40 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.5)] ${className}`}
+      className={`profile-avatar relative overflow-hidden ${className}`}
       style={{ width: size, height: size }}
     >
       {!errored ? (
-        <img
-          src="/profile.jpg"
-          alt="Yembuluri H N Venkata Satya Narasimha"
-          onError={() => setErrored(true)}
-          className="w-full h-full object-cover"
-        />
+        <picture className="block h-full w-full">
+          <source srcSet="/profile.webp" type="image/webp" />
+          <img
+            src="/profile.jpg"
+            alt="Hemanth Yembuluri"
+            width={900}
+            height={900}
+            onError={() => setErrored(true)}
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover"
+          />
+        </picture>
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-accent/30 text-primary font-bold" style={{ fontSize: size * 0.32 }}>
+        <div className="flex h-full w-full items-center justify-center bg-secondary text-foreground font-bold" style={{ fontSize: size * 0.32 }}>
           HN
         </div>
       )}
