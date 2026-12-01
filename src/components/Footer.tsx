@@ -1,49 +1,31 @@
-import { Github, Linkedin, Mail, ArrowUp } from "lucide-react";
+import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { scrollToSection } from "@/lib/scroll-to-section";
 
-const Footer = () => {
-  return (
-    <footer className="border-t border-border py-10 px-6">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        <p className="text-sm text-muted-foreground text-center md:text-left">
-          © {new Date().getFullYear()} Yembuluri H N Venkata Satya Narasimha. All rights reserved.
-        </p>
-        <div className="flex items-center gap-3">
-          <a
-            href="https://github.com/Hemanth998999"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="p-2 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-          >
-            <Github size={18} />
+const Footer = () => (
+  <footer className="site-footer">
+    <div className="section-container footer-inner">
+      <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Hemanth Yembuluri</p>
+      <div className="footer-actions">
+        <Button asChild variant="ghost" size="icon" className="social-button">
+          <a href="https://github.com/Hemanth998999" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <Github aria-hidden="true" />
           </a>
-          <a
-            href="https://www.linkedin.com/in/yembuluri-h-n-venkata-satya-narasimha-0719192a4/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="p-2 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-          >
-            <Linkedin size={18} />
+        </Button>
+        <Button asChild variant="ghost" size="icon" className="social-button">
+          <a href="https://www.linkedin.com/in/yembuluri-h-n-venkata-satya-narasimha-0719192a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <Linkedin aria-hidden="true" />
           </a>
-          <a
-            href="mailto:hemanthyembuluri777@gmail.com"
-            aria-label="Email"
-            className="p-2 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-          >
-            <Mail size={18} />
-          </a>
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            aria-label="Back to top"
-            className="p-2 rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-          >
-            <ArrowUp size={18} />
-          </button>
-        </div>
+        </Button>
+        <Button asChild variant="ghost" size="icon" className="social-button">
+          <a href="mailto:hemanthyembuluri777@gmail.com" aria-label="Email"><Mail aria-hidden="true" /></a>
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="social-button" aria-label="Back to top" onClick={() => scrollToSection("hero", 0)}>
+          <ArrowUp aria-hidden="true" />
+        </Button>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
 
 export default Footer;

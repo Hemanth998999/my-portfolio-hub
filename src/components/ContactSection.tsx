@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, Send } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Github, Linkedin, Mail, Send } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,9 +21,10 @@ const schema = z.object({
 
 const ContactSection = () => {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const reduceMotion = useReducedMotion();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const result = schema.safeParse(form);
     if (!result.success) {
       toast({ title: "Please check your inputs", description: result.error.errors[0].message, variant: "destructive" });
@@ -37,91 +38,66 @@ const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24 px-5 md:px-6 bg-secondary/20">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-10 md:mb-16 text-center"
-        >
-          <p className="text-primary font-mono text-sm tracking-widest uppercase mb-2">Get in touch</p>
-          <h2 className="text-3xl md:text-5xl font-bold">Contact Me</h2>
-          <p className="text-muted-foreground mt-4 max-w-lg mx-auto">
-            Happy to talk about GenAI, inference performance, or collaborations. Feel free to reach out!
-          </p>
-        </motion.div>
+    <section id="contact" className="section-shell section-alt scroll-mt-24">
+      <div className="section-container">
+        <div className="section-heading-row">
+          <div>
+            <p className="eyebrow">Start a conversation</p>
+            <h2 className="section-title mt-3">Contact.</h2>
+          </div>
+          <p className="section-intro">Happy to talk about GenAI workloads, inference performance, or collaborations.</p>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="contact-grid">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={reduceMotion ? false : { opacity: 0, x: -16 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="space-y-4"
+            transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            className="contact-links"
           >
-            {contacts.map((c, i) => (
-              <a
-                key={c.label}
-                href={c.href}
-                target={c.href.startsWith("http") ? "_blank" : undefined}
-                rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="glass-card rounded-lg p-5 flex items-center gap-4 group hover:border-primary/30 transition-colors"
-              >
-                <div className="p-2.5 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-                  <c.icon size={20} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide">{c.label}</p>
-                  <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                    {c.value}
-                  </p>
-                </div>
-              </a>
-            ))}
+            {contacts.map((contact) => {
+              const Icon = contact.icon;
+              return (
+                <a
+                  key={contact.label}
+                  href={contact.href}
+                  target={contact.href.startsWith("http") ? "_blank" : undefined}
+                  rel={contact.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="contact-link"
+                >
+                  <Icon aria-hidden="true" size={19} />
+                  <span className="min-w-0">
+                    <span className="eyebrow block">{contact.label}</span>
+                    <span className="contact-value">{contact.value}</span>
+                  </span>
+                </a>
+              );
+            })}
           </motion.div>
 
           <motion.form
             onSubmit={handleSubmit}
-            initial={{ opacity: 0, x: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, x: 16 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="glass-card rounded-lg p-6 space-y-4"
+            transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            className="contact-form"
           >
-            <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5 block">Name</label>
-              <Input
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Your name"
-                maxLength={100}
-                className="bg-background/40 border-border"
-              />
+            <div className="form-field">
+              <label htmlFor="contact-name">Name</label>
+              <Input id="contact-name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Your name" maxLength={100} className="contact-input" />
             </div>
-            <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5 block">Email</label>
-              <Input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="you@example.com"
-                maxLength={255}
-                className="bg-background/40 border-border"
-              />
+            <div className="form-field">
+              <label htmlFor="contact-email">Email</label>
+              <Input id="contact-email" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@example.com" maxLength={255} className="contact-input" />
             </div>
-            <div>
-              <label className="text-xs text-muted-foreground uppercase tracking-wide mb-1.5 block">Message</label>
-              <Textarea
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                placeholder="What would you like to say?"
-                rows={4}
-                maxLength={1000}
-                className="bg-background/40 border-border resize-none"
-              />
+            <div className="form-field">
+              <label htmlFor="contact-message">Message</label>
+              <Textarea id="contact-message" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="What would you like to say?" rows={4} maxLength={1000} className="contact-input resize-y" />
             </div>
-            <Button type="submit" className="w-full gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-              <Send size={16} />
-              Send Message
+            <Button type="submit" variant="premium" className="w-full justify-between">
+              Send message <Send aria-hidden="true" />
             </Button>
           </motion.form>
         </div>

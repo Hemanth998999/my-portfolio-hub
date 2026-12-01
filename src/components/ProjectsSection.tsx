@@ -1,142 +1,163 @@
-import { motion } from "framer-motion";
-import { ExternalLink, Github, Brain, Activity, Utensils, Users, TrafficCone, Film, LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useState, type PointerEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Activity, ArrowUpRight, Brain, ExternalLink, Film, Github, TrafficCone, Utensils, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+type ProjectCategory = "AI/ML" | "Web";
 interface Project {
   title: string;
-  description: string;
+  problem: string;
+  outcome: string;
   tech: string[];
-  link?: string | null;
+  category: ProjectCategory;
+  demo?: string;
   github?: string;
   icon: LucideIcon;
-  gradient: string;
 }
 
 const projects: Project[] = [
   {
     title: "Dual Ambiguity Aware Multimodal Emotion Recognition",
-    description:
-      "Deep learning web app that detects human emotions from audio and text via multimodal fusion — RoBERTa text embeddings + Librosa MFCC audio features with cross-modal attention and gated fusion. Deployed on Streamlit Cloud.",
+    problem: "Recognizes emotion across audio and text using multimodal fusion.",
+    outcome: "Streamlit app combining RoBERTa, Librosa, cross-modal attention, and gated fusion.",
     tech: ["Python", "PyTorch", "RoBERTa", "Transformers", "Librosa", "Streamlit", "NLP"],
-    link: "https://hemanth-multimodal-emotion-recognition.streamlit.app/",
+    category: "AI/ML",
+    demo: "https://hemanth-multimodal-emotion-recognition.streamlit.app/",
     github: "https://github.com/Hemanth998999/multimodal-emotion-recognition",
     icon: Activity,
-    gradient: "from-primary/25 via-accent/10 to-transparent",
   },
   {
     title: "Brain Tumor Detection (End-to-End)",
-    description:
-      "End-to-end deep learning app classifying MRI brain scans (Glioma, Meningioma, Pituitary, No Tumor) using EfficientNetB4 with 95%+ accuracy. Deployed as a real-time web app with confidence scores.",
+    problem: "Classifies MRI brain scans into four categories: Glioma, Meningioma, Pituitary, or No Tumor.",
+    outcome: "EfficientNetB4 model deployed as a real-time Streamlit app with confidence scores and the existing 95%+ accuracy result.",
     tech: ["Python", "TensorFlow", "Keras", "EfficientNetB4", "Streamlit", "NumPy", "Pillow"],
-    link: "https://brain-tumor-detection-hemanth.streamlit.app/",
+    category: "AI/ML",
+    demo: "https://brain-tumor-detection-hemanth.streamlit.app/",
     github: "https://github.com/Hemanth998999/brain-tumor-detection",
     icon: Brain,
-    gradient: "from-primary/20 via-accent/15 to-transparent",
   },
   {
     title: "Dining Portal",
-    description:
-      "Responsive dining portal with menu browsing, cart, address handling, login, reviews, and reservations. Multi-page web app with clean UI and interactive client-side functionality.",
+    problem: "Brings menu browsing, dining reservations, and order tasks into a multi-page portal.",
+    outcome: "Client-side app with cart, address handling, login, reviews, and reservations.",
     tech: ["HTML", "CSS", "JavaScript"],
-    link: "https://hemanth998999.github.io/Dining-Portal/",
+    category: "Web",
+    demo: "https://hemanth998999.github.io/Dining-Portal/",
     github: "https://github.com/Hemanth998999/Dining-Portal",
     icon: Utensils,
-    gradient: "from-accent/20 via-primary/15 to-transparent",
   },
   {
     title: "Community Connect Hub",
-    description:
-      "Frontend interface for a community platform that helps users discover local events and services. Integrated Firebase Authentication for secure login and registration.",
+    problem: "Helps people discover local events and services.",
+    outcome: "Frontend platform with Firebase Authentication for login and registration.",
     tech: ["HTML", "CSS", "JavaScript", "Angular", "Firebase Authentication"],
-    link: "https://hemanth998999.github.io/Community-Connect-Hub/pages/community.html",
+    category: "Web",
+    demo: "https://hemanth998999.github.io/Community-Connect-Hub/pages/community.html",
     github: "https://github.com/Hemanth998999/Community-Connect-Hub",
     icon: Users,
-    gradient: "from-primary/25 via-accent/10 to-transparent",
   },
   {
     title: "AI-Powered Traffic Sign Recognition",
-    description:
-      "Deep learning model that recognizes and classifies traffic signs using the German Traffic Sign Recognition Benchmark (GTSRB) dataset.",
+    problem: "Recognizes and classifies traffic signs from the GTSRB dataset.",
+    outcome: "Deep-learning classifier built around the German Traffic Sign Recognition Benchmark.",
     tech: ["Python", "TensorFlow", "CNN", "OpenCV"],
+    category: "AI/ML",
     icon: TrafficCone,
-    gradient: "from-accent/15 via-primary/20 to-transparent",
   },
   {
     title: "Netflix Movie Recommendation System",
-    description:
-      "Machine learning recommendation system that suggests movies to users based on similarity between movie features and user preferences.",
+    problem: "Suggests movies using similarity between movie features and user preferences.",
+    outcome: "Similarity-based recommendation model built with Pandas and Scikit-Learn.",
     tech: ["Python", "Pandas", "Scikit-Learn", "Machine Learning"],
+    category: "AI/ML",
     icon: Film,
-    gradient: "from-primary/20 via-accent/10 to-transparent",
   },
 ];
 
-const ProjectsSection = () => {
-  return (
-    <section id="projects" className="py-16 md:py-24 px-5 md:px-6 bg-secondary/20">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-10 md:mb-16 text-center"
-        >
-          <p className="text-primary font-mono text-sm tracking-widest uppercase mb-2">What I've built</p>
-          <h2 className="text-3xl md:text-5xl font-bold">Projects</h2>
-        </motion.div>
+const filters = ["All", "AI/ML", "Web"] as const;
+type ProjectFilter = (typeof filters)[number];
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project, i) => {
-            const Icon = project.icon;
-            return (
-              <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -4 }}
-                className="glass-card rounded-lg overflow-hidden flex flex-col group hover:border-primary/30 transition-colors"
+const ProjectsSection = () => {
+  const [filter, setFilter] = useState<ProjectFilter>("All");
+  const reduceMotion = useReducedMotion();
+  const visibleProjects = filter === "All" ? projects : projects.filter((project) => project.category === filter);
+
+  const setSpotlight = (event: PointerEvent<HTMLElement>) => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+  };
+
+  return (
+    <section id="work" className="section-shell section-alt scroll-mt-24">
+      <div className="section-container">
+        <div className="section-heading-row">
+          <div>
+            <p className="eyebrow">Selected work</p>
+            <h2 className="section-title mt-3">Built to be used.</h2>
+          </div>
+          <div className="filter-list" role="group" aria-label="Filter projects">
+            {filters.map((item) => (
+              <Button
+                key={item}
+                type="button"
+                variant={filter === item ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={filter === item}
+                onClick={() => setFilter(item)}
+                className={`filter-button ${filter === item ? "filter-button-active" : ""}`}
               >
-                <div className={`h-24 md:h-32 bg-gradient-to-br ${project.gradient} flex items-center justify-center relative overflow-hidden`}>
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,hsl(var(--background)/0.4)_100%)]" />
-                  <Icon size={56} className="text-foreground/90 relative z-10 group-hover:scale-110 transition-transform" strokeWidth={1.5} />
+                {item}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="project-grid" aria-live="polite">
+          {visibleProjects.map((project, index) => {
+            const Icon = project.icon;
+            const featured = filter === "All" && index === 0;
+            return (
+              <motion.article
+                key={project.title}
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : (index % 3) * 0.06 }}
+                onPointerMove={setSpotlight}
+                className={`project-card ${featured ? "project-card-featured" : ""}`}
+              >
+                <div className="project-card-topline">
+                  <span className="project-icon"><Icon aria-hidden="true" size={22} strokeWidth={1.7} /></span>
+                  <span className="eyebrow">{project.category}</span>
                 </div>
-                <div className="p-6 flex flex-col flex-1">
-                  <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed flex-1">
-                    {project.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {project.tech.map((t) => (
-                      <Badge key={t} variant="secondary" className="text-xs font-normal">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-                  <div className="flex gap-3 pt-2 border-t border-border/50">
-                    {project.github && (
+                <h3 className="project-title">{project.title}</h3>
+                <p className="project-problem">{project.problem}</p>
+                <div className="project-outcome">
+                  <span className="eyebrow">Outcome</span>
+                  <p>{project.outcome}</p>
+                </div>
+                <div className="project-tags" aria-label="Technologies">
+                  {project.tech.map((technology) => <span className="tag-chip" key={technology}>{technology}</span>)}
+                </div>
+                <div className="project-links">
+                  {project.github ? (
+                    <Button asChild variant="ghost" size="sm">
                       <a href={project.github} target="_blank" rel="noopener noreferrer">
-                        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary p-0 h-auto">
-                          <Github size={16} className="mr-1.5" />
-                          GitHub
-                        </Button>
+                        <Github aria-hidden="true" /> Code <ArrowUpRight aria-hidden="true" />
                       </a>
-                    )}
-                    {project.link && (
-                      <a href={project.link} target="_blank" rel="noopener noreferrer">
-                        <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80 p-0 h-auto">
-                          <ExternalLink size={16} className="mr-1.5" />
-                          Live Demo
-                        </Button>
+                    </Button>
+                  ) : <span className="code-coming">Code coming soon</span>}
+                  {project.demo && (
+                    <Button asChild variant="ghost" size="sm">
+                      <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink aria-hidden="true" /> Live demo <ArrowUpRight aria-hidden="true" />
                       </a>
-                    )}
-                  </div>
+                    </Button>
+                  )}
                 </div>
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>

@@ -1,10 +1,9 @@
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import AboutSection from "@/components/AboutSection";
+import JourneySection from "@/components/JourneySection";
 import SkillsSection from "@/components/SkillsSection";
 import ProjectsSection from "@/components/ProjectsSection";
-import ExperienceSection from "@/components/ExperienceSection";
 import CertificationsSection from "@/components/CertificationsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
@@ -17,14 +16,16 @@ const Index = () => {
       transition={{ duration: 0.6 }}
       className="min-h-screen bg-background"
     >
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <Navbar />
-      <HeroSection />
-      <div className="bg-secondary/20"><AboutSection /></div>
-      <SkillsSection />
-      <div className="bg-secondary/20"><ProjectsSection /></div>
-      <ExperienceSection />
-      <div className="bg-secondary/20"><CertificationsSection /></div>
-      <ContactSection />
+      <main id="main-content">
+        <HeroSection />
+        <JourneySection />
+        <ProjectsSection />
+        <SkillsSection />
+        <CertificationsSection />
+        <ContactSection />
+      </main>
       <Footer />
     </motion.div>
   );
