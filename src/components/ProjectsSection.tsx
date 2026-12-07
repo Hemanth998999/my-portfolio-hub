@@ -29,7 +29,7 @@ const projects: Project[] = [
   {
     title: "Brain Tumor Detection (End-to-End)",
     problem: "Classifies MRI brain scans into four categories: Glioma, Meningioma, Pituitary, or No Tumor.",
-    outcome: "EfficientNetB4 model deployed as a real-time Streamlit app with confidence scores and the existing 95%+ accuracy result.",
+    outcome: "EfficientNetB4 model deployed as a real-time Streamlit app with confidence scores and 95%+ accuracy.",
     tech: ["Python", "TensorFlow", "Keras", "EfficientNetB4", "Streamlit", "NumPy", "Pillow"],
     category: "AI/ML",
     demo: "https://brain-tumor-detection-hemanth.streamlit.app/",

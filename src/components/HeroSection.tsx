@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useState, type PointerEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, Download, Github, Linkedin, Mail, MoveUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { scrollToSection } from "@/lib/scroll-to-section";
@@ -8,41 +8,6 @@ import MemoryGridCanvas from "./MemoryGridCanvas";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const ROLES = ["GenAI & AI inference", "Performance benchmarking", "Deep learning", "Full-stack"];
-const STATS = [
-  { target: 8.76, decimals: 2, suffix: "", label: "B.Tech CGPA" },
-  { target: 6, decimals: 0, suffix: "+", label: "AI & web projects" },
-  { target: 5, decimals: 0, suffix: "", label: "Internships" },
-  { target: 15, decimals: 0, suffix: "+", label: "Certifications & badges" },
-];
-
-const AnimatedStat = ({ target, decimals, suffix, label }: (typeof STATS)[number]) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-  const reduceMotion = useReducedMotion();
-  const [value, setValue] = useState(reduceMotion ? `${target.toFixed(decimals)}${suffix}` : `0${decimals ? `.${"0".repeat(decimals)}` : ""}${suffix}`);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (reduceMotion) {
-      setValue(`${target.toFixed(decimals)}${suffix}`);
-      return;
-    }
-    const controls = animate(0, target, {
-      duration: 1.15,
-      ease: "easeOut",
-      onUpdate: (current) => setValue(`${current.toFixed(decimals)}${suffix}`),
-    });
-    return () => controls.stop();
-  }, [decimals, inView, reduceMotion, suffix, target]);
-
-  return (
-    <div ref={ref} className="stat-line">
-      <p className="font-display text-2xl font-semibold text-foreground md:text-3xl">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-};
-
 const renderName = (word: string, startDelay: number, reduceMotion: boolean) =>
   Array.from(word).map((letter, index) => (
     <motion.span
@@ -197,9 +162,6 @@ const HeroSection = () => {
       </div>
 
       <div className="hero-bottom-row">
-        <div className="hero-stats">
-          {STATS.map((stat) => <AnimatedStat key={stat.label} {...stat} />)}
-        </div>
         <motion.a
           href="#journey"
           initial={reduceMotion ? false : { opacity: 0, y: 8 }}

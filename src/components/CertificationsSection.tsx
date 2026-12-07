@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Award, ExternalLink, GraduationCap, X, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -103,12 +103,15 @@ const credlyBadges = [
 
 const CertificationsSection = () => {
   const [viewingCert, setViewingCert] = useState<Certificate | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!viewingCert) return;
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setViewingCert(null);
     };
@@ -116,6 +119,7 @@ const CertificationsSection = () => {
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", closeOnEscape);
+      previousFocus?.focus();
     };
   }, [viewingCert]);
 
@@ -213,7 +217,7 @@ const CertificationsSection = () => {
           >
             <div className="certificate-viewer-toolbar">
               <p className="font-display text-sm text-foreground">{viewingCert.name}</p>
-              <Button type="button" variant="outline" size="icon" aria-label="Close certificate viewer" onClick={() => setViewingCert(null)}>
+              <Button ref={closeButtonRef} type="button" variant="outline" size="icon" aria-label="Close certificate viewer" onClick={() => setViewingCert(null)}>
                 <X aria-hidden="true" />
               </Button>
             </div>

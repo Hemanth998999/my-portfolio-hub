@@ -138,7 +138,7 @@ const Navbar = () => {
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
-            className="menu-toggle"
+            className="menu-toggle md:hidden"
           >
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </Button>

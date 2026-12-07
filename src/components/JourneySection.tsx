@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, ChevronDown, ChevronUp, GraduationCap, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { CalendarDays, ChevronDown, ChevronUp, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const chapters = [
@@ -26,6 +26,41 @@ const tools = [
   "llama.cpp", "vLLM", "GenAI-Perf", "Phoronix Test Suite", "Unigine Superposition",
   "MLPerf", "VTune", "Python", "Linux", "Windows",
 ];
+
+const journeyStats = [
+  { target: 8.76, decimals: 2, suffix: "", label: "B.Tech CGPA" },
+  { target: 6, decimals: 0, suffix: "+", label: "AI & web projects" },
+  { target: 5, decimals: 0, suffix: "", label: "Internships" },
+  { target: 15, decimals: 0, suffix: "+", label: "Certifications & badges" },
+];
+
+const JourneyStat = ({ target, decimals, suffix, label }: (typeof journeyStats)[number]) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const reduceMotion = useReducedMotion();
+  const [value, setValue] = useState("0");
+
+  useEffect(() => {
+    if (!isInView) return;
+    if (reduceMotion) {
+      setValue(`${target.toFixed(decimals)}${suffix}`);
+      return;
+    }
+    const controls = animate(0, target, {
+      duration: 1.1,
+      ease: "easeOut",
+      onUpdate: (current) => setValue(`${current.toFixed(decimals)}${suffix}`),
+    });
+    return () => controls.stop();
+  }, [decimals, isInView, reduceMotion, suffix, target]);
+
+  return (
+    <div ref={ref} className="journey-stat">
+      <p className="font-display text-2xl font-semibold text-foreground">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{label}</p>
+    </div>
+  );
+};
 
 const internships = [
   {
@@ -151,6 +186,10 @@ const JourneySection = () => {
           <div className="flex flex-wrap gap-2">
             {tools.map((tool) => <span className="tag-chip" key={tool}>{tool}</span>)}
           </div>
+        </div>
+
+        <div className="journey-stats" aria-label="Portfolio overview">
+          {journeyStats.map((stat) => <JourneyStat key={stat.label} {...stat} />)}
         </div>
 
         <div className="mt-12">
